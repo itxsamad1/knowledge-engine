@@ -1,0 +1,12 @@
+# Exclude model files (too large for standard git)
+models/
+*.gguf
+
+# Exclude temporary data
+temp_docs/
+__pycache__/
+
+# Exclude environment
+venv/
+.env
+.DS_Store
