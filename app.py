@@ -5,7 +5,7 @@ from rag_engine import RAGEngine
 st.set_page_config(page_title="The Knowledge Engine", layout="wide")
 
 st.title("🧠 The Knowledge Engine")
-st.markdown("### Local RAG System powered by your Laptop")
+st.markdown("### Local RAG System")
 
 # Initialize Session State
 if "rag_engine" not in st.session_state:

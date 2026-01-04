@@ -9,12 +9,24 @@ class RAGEngine:
     def __init__(self):
         self.embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
         self.vector_store = None
-        # Initialize LLM
-        # Using TinyLlama for fast local inference
+        # Initialize LLM with Auto-Configuration
+        config = {'max_new_tokens': 256, 'temperature': 0.5, 'context_length': 2048}
+        
+        # Check for CUDA (NVIDIA GPU)
+        try:
+            import torch
+            if torch.cuda.is_available():
+                print(f"🚀 CUDA Detected: {torch.cuda.get_device_name(0)}")
+                config['gpu_layers'] = 50 # Offload all layers to GPU
+            else:
+                print("⚠️ CUDA not available, running on CPU")
+        except ImportError:
+             print("⚠️ Torch not found, running on CPU")
+
         self.llm = CTransformers(
             model="models/tinyllama.gguf",
             model_type="llama",
-            config={'max_new_tokens': 256, 'temperature': 0.5, 'context_length': 2048}
+            config=config
         )
 
     def ingest_documents(self, file_paths):
