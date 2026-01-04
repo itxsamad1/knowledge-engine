@@ -7,7 +7,11 @@ from langchain_community.llms import CTransformers
 
 class RAGEngine:
     def __init__(self):
-        self.embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+        # Force CPU for embeddings to avoid GPU compatibility issues
+        self.embeddings = HuggingFaceEmbeddings(
+            model_name="sentence-transformers/all-MiniLM-L6-v2",
+            model_kwargs={'device': 'cpu'}
+        )
         self.vector_store = None
         # Initialize LLM with Auto-Configuration
         config = {'max_new_tokens': 256, 'temperature': 0.5, 'context_length': 2048}
@@ -23,11 +27,26 @@ class RAGEngine:
         except ImportError:
              print("⚠️ Torch not found, running on CPU")
 
-        self.llm = CTransformers(
-            model="models/tinyllama.gguf",
-            model_type="llama",
-            config=config
-        )
+        # Try initializing with GPU config first
+        try:
+            print("Attempting to load model with GPU acceleration...")
+            self.llm = CTransformers(
+                model="models/tinyllama.gguf",
+                model_type="llama",
+                config=config
+            )
+        except Exception as e:
+            print(f"⚠️ GPU Initialization failed: {e}")
+            print("🔄 Falling back to CPU mode...")
+            # Remove GPU-specific config
+            if 'gpu_layers' in config:
+                del config['gpu_layers']
+            
+            self.llm = CTransformers(
+                model="models/tinyllama.gguf",
+                model_type="llama",
+                config=config
+            )
 
     def ingest_documents(self, file_paths):
         """
